@@ -182,14 +182,9 @@ void OpenALRenderableSource::seekImpl(Timestamp time) {
     ALuint als = getALSource();
     alSourcef(als, AL_SEC_OFFSET, time);
 
-    ALenum error = alGetError();
-    if (error == ALC_INVALID_ENUM) {
-        // This version of the AL does not support seeking
-        // fail silently
-        // TODO: must log the fact to console as a warning
-    } else {
-        checkAlErrorCode(error);
-    }
+    // If this version of the AL does not support seeking
+    // log as a warning
+    checkAlError();
 }
 
 };

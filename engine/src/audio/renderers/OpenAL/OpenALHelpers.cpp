@@ -58,6 +58,46 @@ void _checkAlErrorAt(ALenum error, const char *filename, int lineno) {
             sprintf(s_lineno, "%d", lineno);
 
             switch (error) {
+                case AL_INVALID_NAME:
+                    s_errcode = "(Bad name)";
+                    break;
+                case AL_INVALID_ENUM:
+                    s_errcode = "(Bad enum)";
+                    break;
+                case AL_INVALID_VALUE:
+                    s_errcode = "(Bad value)";
+                    break;
+                case AL_INVALID_OPERATION:
+                    s_errcode = "(Invalid operation)";
+                    break;
+                case ALC_OUT_OF_MEMORY:
+                    s_errcode = "(Out of memory)";
+                    break;
+                default:
+                    sprintf(s_errcode_buf, "(0x%x)", error);
+                    s_errcode = s_errcode_buf;
+            };
+
+            std::string error("OpenAL error: ");
+            error += std::string(errdesc ? errdesc : "unknown") + s_errcode + " at " + filename + ":" + s_lineno;
+            VS_LOG_AND_FLUSH(error, (boost::format("%1%") % error));
+       }
+    }
+}
+
+void _checkAlcErrorAt(ALCdevice *device, const char *filename, int lineno) {
+    ALCenum error = alcGetError(device);
+    switch (error) {
+        case ALC_NO_ERROR :
+            return;
+        default: {
+            const char *errdesc = (const char *) alcGetString(device, error);
+            char s_lineno[32];
+            char s_errcode_buf[32];
+            const char *s_errcode;
+            sprintf(s_lineno, "%d", lineno);
+
+            switch (error) {
                 case ALC_INVALID_DEVICE:
                     s_errcode = "(Invalid device)";
                     break;
@@ -78,10 +118,9 @@ void _checkAlErrorAt(ALenum error, const char *filename, int lineno) {
                     s_errcode = s_errcode_buf;
             };
 
-            std::string error("OpenAL error: ");
+            std::string error("OpenAL context error: ");
             error += std::string(errdesc ? errdesc : "unknown") + s_errcode + " at " + filename + ":" + s_lineno;
             VS_LOG_AND_FLUSH(error, (boost::format("%1%") % error));
-            throw Exception(error);
         }
     }
 }

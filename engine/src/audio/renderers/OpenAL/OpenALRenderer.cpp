@@ -151,7 +151,7 @@ struct RendererData {
             throw Exception("Trying to open a device without closing the previous one first");
         }
 
-        clearAlError();
+        alcGetError(NULL);
 
         if (deviceSpecifier == NULL) {
             #ifdef _WIN32
@@ -166,9 +166,9 @@ struct RendererData {
         alDevice = alcOpenDevice((ALCstring) (deviceSpecifier));
 
         if (!alDevice)
-            checkAlError();
+            checkAlcError(NULL);
         else
-            clearAlError();
+            alcGetError(alDevice);
     }
 
     void closeDevice() {
@@ -179,7 +179,7 @@ struct RendererData {
             unloadSounds();
             alcCloseDevice(alDevice);
             alDevice = NULL;
-            clearAlError();
+            alcGetError(NULL);
         }
     }
 
@@ -191,7 +191,7 @@ struct RendererData {
             throw Exception("Trying to open context without opening a device first");
         }
 
-        clearAlError();
+        alcGetError(alDevice);
 
         ALCint params[] = {
                 ALC_FREQUENCY, static_cast<ALCint>(format.sampleFrequency),
@@ -199,18 +199,26 @@ struct RendererData {
         };
 
         alContext = alcCreateContext(alDevice, params);
-        if (!alContext)
-            checkAlError();
+        if (!alContext) {
+            checkAlcError(alDevice);
+            checkAlcError(NULL);
+        }
         else
-            clearAlError();
+            alcGetError(alDevice);
 
         alcMakeContextCurrent(alContext);
-        checkAlError();
+        checkAlcError(alDevice);
+        // openal-soft implementation of alcMakeContextCurrent
+        // only sets errors to LastNullDeviceError
+        checkAlcError(NULL);
     }
 
     void commit() {
         alcProcessContext(alContext);
-        checkAlError();
+        checkAlcError(alDevice);
+        // openal-soft implementation of alcProcessContext
+        // only sets errors to LastNullDeviceError
+        checkAlcError(NULL);
     }
 
     void suspend() {
@@ -219,6 +227,10 @@ struct RendererData {
         checkAlError();
         alcMakeContextCurrent(alContext);
         alcSuspendContext(alContext);
+
+        // Hopefully one of these will catch the error
+        checkAlcError(alDevice);
+        checkAlcError(NULL);
         checkAlError();
     }
 
@@ -226,7 +238,7 @@ struct RendererData {
         if (alContext) {
             alcMakeContextCurrent(NULL);
             alcDestroyContext(alContext);
-            clearAlError();
+            alcGetError(NULL);
             alContext = NULL;
         }
     }
