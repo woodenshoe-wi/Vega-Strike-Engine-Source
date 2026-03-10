@@ -32,7 +32,7 @@
 #include "al.h"
 
 #define checkAlError() Audio::__impl::OpenAL::_checkAlErrorAt(alGetError(), __FILE__, __LINE__)
-#define checkAlcError(x) Audio::__impl::OpenAL::_checkAlcErrorAt(x, __FILE__, __LINE__)
+#define checkAlcError(alcdev) Audio::__impl::OpenAL::_checkAlcErrorAt((alcdev), __FILE__, __LINE__)
 #define clearAlError() Audio::__impl::OpenAL::_clearAlError();
 
 namespace Audio {
